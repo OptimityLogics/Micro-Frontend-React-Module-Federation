@@ -7,15 +7,14 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview",
-    "dev:remote": "vite build --watch --mode development & vite preview --port 3002 --strictPort"
+    "preview": "vite preview"
   },
   "dependencies": {
     "@originjs/vite-plugin-federation": "^1.4.1",
-    "@reduxjs/toolkit": "^2.5.0",
+    "@reduxjs/toolkit": "^2.0.1",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
-    "react-redux": "^9.2.0"
+    "react-redux": "^9.0.4"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.2",
@@ -29,4 +28,3 @@
     "vite": "^7.3.1"
   }
 }
-

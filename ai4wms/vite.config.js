@@ -1,15 +1,10 @@
-import { defineConfig, loadEnv } from 'vite'
+import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import federation from '@originjs/vite-plugin-federation'
 import { resolve } from 'path'
 
-export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd());
-  const inboundRemote = env.VITE_INBOUND_REMOTE || 'http://localhost:3001/assets/remoteEntry.js';
-  const outboundRemote = env.VITE_OUTBOUND_REMOTE || 'http://localhost:3002/assets/remoteEntry.js';
-
-  return {
-    plugins: [
+export default defineConfig({
+  plugins: [
     react(),
     federation({
       name: 'ai4wms',
@@ -17,10 +12,11 @@ export default defineConfig(({ mode }) => {
         // Keep only what's needed for backward compatibility
         './store': './src/redux/store.js',
         './hooks': './src/redux/hooks.js',
+        './federatedServices': './src/services/federatedServices.js',
       },
       remotes: {
-        inboundApp: inboundRemote,
-        outboundApp: outboundRemote
+        inboundApp: 'http://localhost:3001/assets/remoteEntry.js',
+        outboundApp: 'http://localhost:3002/assets/remoteEntry.js'
       },
       shareScope: 'default',
       shared: {
@@ -84,24 +80,22 @@ export default defineConfig(({ mode }) => {
         }
       }
     })
-    ],
-    resolve: {
+  ],
+  resolve: {
     alias: {
       '@shared': resolve(__dirname, '../ai4wms-shared/src'),
       '@ai4wms-shared': resolve(__dirname, '../ai4wms-shared/src/components/index.js')
     }
   },
-    server: {
-       host: '0.0.0.0',
-      port: parseInt(env.VITE_APP_PORT || '3000', 10)
-    },
-    preview: {
-      port: parseInt(env.VITE_APP_PORT || '3000', 10)
-    },
+  server: {
+    port: 3000
+  },
+  preview: {
+    port: 3000
+  },
   build: {
     target: 'esnext',
     minify: false,
     cssCodeSplit: false
   }
-  };
-});
+})

@@ -4,7 +4,8 @@ import { useSelector, useDispatch } from 'react-redux';
 import { useEffect } from 'react';
 import { LoginForm } from './components/auth';
 import { PrivateRoutes } from './components/routing';
-import { initializeAuth } from './redux/slices/auth/authSlice';
+import { initializeAuth, setupCrossMFEListener } from './redux/slices/auth/authSlice';
+import { useMenuSync } from './hooks/useMenuSync';
 
 const theme = createTheme({
   palette: {
@@ -61,7 +62,14 @@ const AppContent = () => {
 
   // Initialize auth state from localStorage on app load
   useEffect(() => {
+    console.log('[Shell] Initializing app...');
     dispatch(initializeAuth());
+    
+    // Setup cross-MFE listener to receive updates from Inbound/Outbound
+    const cleanup = setupCrossMFEListener(dispatch);
+    console.log('[Shell] Cross-MFE sync initialized');
+    
+    return cleanup;
   }, [dispatch]);
 
   if (!user || !isAuthenticated) {

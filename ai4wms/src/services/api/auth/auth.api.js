@@ -100,6 +100,16 @@ export const authApi = backendApi.injectEndpoints({
         mock,
       },
     }),
+    updateShowActives: builder.mutation({
+      query: (params) => ({
+        url: API.USER_PREFERENCE.UPDATE_SHOW_ACTIVES,
+        method: 'GET',
+        params,
+      }),
+      extraOptions: {
+        mock: false,
+      },
+    }),
   }),
 });
 

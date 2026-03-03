@@ -20,7 +20,6 @@ import { useUpdateShowAcivesMutation } from '../services/api/common/common.api';
 import { useLogoutMutation } from '../services/api/auth/auth.api';
 import { useAppSelector, useAppDispatch } from '../redux/hooks';
 import { setShowAll } from '../redux/slices/preferencesSlice';
-import { useSelector } from 'react-redux';
 
 const UserPreferenceForm = () => {
   const { showToast } = useToast();
@@ -31,10 +30,6 @@ const UserPreferenceForm = () => {
   // Safe selector with error handling
   const preferences = useAppSelector((state) => state.preferences);
   const showAll = preferences?.showAll || 'Show Active';
-  const currentMenu = useSelector((state) => {
-    console.log(state, 'state');
-    return state.navigation?.currentMenu;
-  });
 
   // Get radio value based on showAll state
   const radioValue = showAll === 'Show All' ? 'show_all' : 'hide_inactives';
@@ -52,16 +47,25 @@ const UserPreferenceForm = () => {
   const [open, setOpen] = useState(false);
   const [logoutCheckStatus, setLogoutCheckStatus] = useState(false);
 
-  // Initialize mask URL from localStorage (cookies removed)
+  // Initialize mask URL from cookie data and localStorage
   useEffect(() => {
-    const userDataStr = localStorage.getItem('user_data') || localStorage.getItem('adminUser') || '{}';
-    const cookieUserData = userDataStr ? JSON.parse(userDataStr) : {};
+    const getCookie = (name) => {
+      const nameEQ = name + "=";
+      const ca = document.cookie.split(';');
+      for(let i = 0; i < ca.length; i++) {
+        let c = ca[i];
+        while (c.charAt(0) === ' ') c = c.substring(1, c.length);
+        if (c.indexOf(nameEQ) === 0) return decodeURIComponent(c.substring(nameEQ.length, c.length));
+      }
+      return null;
+    };
+
+    const userDataCookie = getCookie('user_data');
+    const cookieUserData = userDataCookie ? JSON.parse(userDataCookie) : {};
     
-    // Set mask URL from stored data or localStorage
+    // Set mask URL from cookie data or localStorage
     const urlMaskFlag = cookieUserData.urlMaskFlag || localStorage.getItem('urlMaskFlag');
     setMaskUrl(urlMaskFlag === 'Y');
-
-    console.log(currentMenu?.caption, 'currentMenu?.caption');
   }, []);
 
   const handleShowAllChange = (event) => {
@@ -92,13 +96,20 @@ const UserPreferenceForm = () => {
       await logoutUser().unwrap();
       
       // Clear all auth-related data
-      localStorage.removeItem('token');
+      localStorage.removeItem('auth_token');
       localStorage.removeItem('user_data');
+      document.cookie = 'auth_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+      document.cookie = 'user_data=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
       
       showToast('Logged out successfully. Mask URL preference updated.', 'success');
       
       // Reset loading state
       setLogoutCheckStatus(false);
+      
+      // Redirect to login page after successful logout
+      setTimeout(() => {
+        window.location.href = '/';
+      }, 1000); // Small delay to show the success message
       
     } catch (error) {
       setLogoutCheckStatus(false);
@@ -112,9 +123,21 @@ const UserPreferenceForm = () => {
 
   const handleSave = async () => {
     try {
-      // Get user data from localStorage
-      const userDataStr = localStorage.getItem('user_data') || localStorage.getItem('adminUser') || '{}';
-      const cookieUserData = userDataStr ? JSON.parse(userDataStr) : {};
+      // Cookie utility function
+      const getCookie = (name) => {
+        const nameEQ = name + "=";
+        const ca = document.cookie.split(';');
+        for(let i = 0; i < ca.length; i++) {
+          let c = ca[i];
+          while (c.charAt(0) === ' ') c = c.substring(1, c.length);
+          if (c.indexOf(nameEQ) === 0) return decodeURIComponent(c.substring(nameEQ.length, c.length));
+        }
+        return null;
+      };
+
+      // Get user data from cookies (set by main app)
+      const userDataCookie = getCookie('user_data');
+      const cookieUserData = userDataCookie ? JSON.parse(userDataCookie) : {};
 
       // Save to localStorage
       localStorage.setItem('showAll', showAll);
@@ -139,7 +162,7 @@ const UserPreferenceForm = () => {
   return (
     <Box sx={{ p: 3, maxWidth: 800, mx: 'auto' }}>
       <Typography variant="h4" component="h1" gutterBottom sx={{ fontWeight: 'bold', mb: 3 }}>
-        {currentMenu?.caption || 'User Preference Fallback'}
+        User Preference
       </Typography>
       
       <Card elevation={1} sx={{ borderRadius: 2, border: '1px solid #e0e0e0' }}>
@@ -154,7 +177,7 @@ const UserPreferenceForm = () => {
             borderRadius: '8px 8px 0 0'
           }}>
             <Typography variant="h6" sx={{ fontWeight: 'bold', color: '#333' }}>
-              User Preference test
+              User Preference
             </Typography>
           </Box>
 

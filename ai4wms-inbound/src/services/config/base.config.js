@@ -1,6 +1,20 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 
-// NOTE: tokens are stored in localStorage only. Removed cookie helpers.
+// Cookie utility function
+function getCookie(name) {
+  const nameEQ = name + "=";
+  const ca = document.cookie.split(';');
+  for(let i = 0; i < ca.length; i++) {
+    let c = ca[i];
+    while (c.charAt(0) === ' ') c = c.substring(1, c.length);
+    if (c.indexOf(nameEQ) === 0) return c.substring(nameEQ.length, c.length);
+  }
+  return null;
+}
+
+function deleteCookie(name) {
+  document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
+}
 
 const dynamicBaseQuery = async (args, WebApi, extraOptions) => {
   const mockUrl = extraOptions?.mock ? import.meta.env.VITE_MOCK_SERVER : undefined;
@@ -11,8 +25,8 @@ const dynamicBaseQuery = async (args, WebApi, extraOptions) => {
     timeout: 60000,
     mode: 'cors',
     prepareHeaders: (headers) => {
-    // Get token from localStorage only
-      const token = localStorage.getItem('token');
+      // Get token from cookie first, then localStorage as fallback
+      const token = getCookie('auth_token') || localStorage.getItem('token');
       
       if (extraOptions?.ignoreHeaders) {
         return headers;
@@ -42,11 +56,28 @@ const baseQueryWithReauth = async (args, api, extraOptions) => {
       result.error.data.result = result?.error?.data?.result?.toLowerCase();
     }
 
-    // Handle 401 unauthorized - clear localStorage auth keys
+    // Handle 401 unauthorized - clear auth and broadcast to other MFEs
     if (result.error.status === 401) {
+      // Clear token cookie and localStorage
+      deleteCookie('auth_token');
       localStorage.removeItem('token');
+      localStorage.removeItem('user_data');
       localStorage.removeItem('aid');
       localStorage.removeItem('urlMaskFlag');
+      
+      // Broadcast logout to other MFEs
+      try {
+        const channel = new BroadcastChannel('mfe_state_sync');
+        channel.postMessage({
+          type: 'LOGOUT',
+          payload: null,
+          source: 'inbound',
+          timestamp: Date.now()
+        });
+        channel.close();
+      } catch (error) {
+        console.warn('Failed to broadcast logout:', error);
+      }
     }
   }
 

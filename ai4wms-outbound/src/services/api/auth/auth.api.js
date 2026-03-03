@@ -1,12 +1,22 @@
 import API from '../../../constants/api/endpoints';
-import backendApi from '../../config/base.config';
+import outboundApi from '../../config/base.config';
 
-export const authApi = backendApi.injectEndpoints({
+export const authApi = outboundApi.injectEndpoints({
   overrideExisting: true,
   endpoints: (builder) => ({
+    login: builder.mutation({
+      query: (credentials) => ({
+        url: API.AUTH.POST_LOGIN || '/api/auth/login',
+        method: 'POST',
+        body: credentials,
+      }),
+      extraOptions: {
+        mock: false,
+      },
+    }),
     logout: builder.mutation({
       query: () => ({
-        url: API.AUTH.LOGOUT,
+        url: API.AUTH.POST_LOGOUT || '/api/auth/logout',
         method: 'POST',
       }),
       extraOptions: {
@@ -17,5 +27,6 @@ export const authApi = backendApi.injectEndpoints({
 });
 
 export const {
+  useLoginMutation,
   useLogoutMutation,
 } = authApi;

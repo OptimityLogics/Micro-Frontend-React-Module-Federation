@@ -6,8 +6,6 @@ import { useGetNavigationMutation } from '../../services/api/auth/auth.api';
 import { getComponentForPath } from '../../config/routes/routeMapping.jsx';
 import { AppHeader, Sidebar, MainContent } from '../layout';
 import { LandingPage } from '../pages';
-import { useDispatch } from 'react-redux';
-import { setNavigationModules, setCurrentMenu } from '../../redux/slices/app/navigationSlice';
 
 // Simple loading component
 const PageLoader = ({ loading }) => (
@@ -61,8 +59,6 @@ function PrivateRoutes() {
   const [getNavList, { isLoading: navLoading }] = useGetNavigationMutation();
   const [routes, setRoutes] = useState([]);
   const [loading, setLoading] = useState(true);
-   const dispatch = useDispatch();
-  const location = useLocation();
 
   useEffect(() => {
     async function setupRoutes() {
@@ -89,9 +85,6 @@ function PrivateRoutes() {
         // Create routes directly from API data
         const apiRoutes = [];
         if (menuData && Array.isArray(menuData)) {
-          // store full menu tree in global navigation slice
-          dispatch(setNavigationModules(menuData));
-
           menuData.forEach(module => {
             if (module.menus && Array.isArray(module.menus)) {
               module.menus.forEach(menu => {
@@ -123,26 +116,6 @@ function PrivateRoutes() {
 
     setupRoutes();
   }, [getNavList]);
-
-  // Keep current menu in global store based on URL
-  useEffect(() => {
-    if (!routes || routes.length === 0) {
-      dispatch(setCurrentMenu(null));
-      return;
-    }
-    const match = routes.find((r) => r.path === location.pathname);
-    if (match) {
-      dispatch(
-        setCurrentMenu({
-          caption: match.name,
-          screenPath: match.path,
-          app: match.app,
-        })
-      );
-    } else {
-      dispatch(setCurrentMenu(null));
-    }
-  }, [location.pathname, routes, dispatch]);
 
   // Show loading while setting up routes
   if (loading) {

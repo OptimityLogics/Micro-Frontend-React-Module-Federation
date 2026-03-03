@@ -19,9 +19,9 @@ import {
   useToast
 } from '@ai4wms-shared';
 import { useLoginMutation, useGetNavigationMutation } from '../../services/api/auth/auth.api';
+import { encodePassword } from '../../utils/auth';
 import { setUrlMask } from '../../redux/slices/app/commonSlice';
 import PATH from '../../constants/routes/paths';
-import { encodePassword } from '../../utils';
 
 function LoginForm({ isSessionExpired = false }) {
   const [loginUser, { isLoading }] = useLoginMutation();

@@ -5,18 +5,12 @@ import {
   TextField, Button, useToast
 } from '@ai4wms-shared';
 import { useUpdatePasswordMutation } from '../services/api/auth/auth.api';
-
-import { useSelector } from 'react-redux';
+import { authHelper } from '../services/authHelper';
 
 
 const ChangePasswordForm = () => {
   const { showToast } = useToast();
-  const [updatePassword, { isLoading: submitting }] = useUpdatePasswordMutation();
-  const currentMenu = useSelector((state) => {
-    console.log(state, 'state');
-    return state.navigation?.currentMenu
-  });
-  const userData = useSelector((state) => state.auth?.user);
+  const [updatePassword, { isLoading }] = useUpdatePasswordMutation();
 
   const [formData, setFormData] = useState({
     password: '',
@@ -73,47 +67,48 @@ const ChangePasswordForm = () => {
 
   const handleSavePassword = async () => {
     try {
-     
-      const token = localStorage.getItem('token');
-      console.log(token, 'token');
-      // Extract username and adminUser properly - prioritize cookie data
-      const username = userData?.username || 'SYSTEM FALLBACK';
+      console.log('[Inbound] ========== Starting Password Update ==========');
       
-      // Check if user is admin - multiple ways to determine this
-      const isAdminUser = userData?.adminUser || false;
+      // Get user data using authHelper (reads from cookies set by Shell)
+      const userData = authHelper.getUserData();
+      const adminUserData = authHelper.getAdminStatus();
+      
+      if (!userData || !userData.username) {
+        throw new Error('User data not available. Please login to the main application first.');
+      }
 
       const payload = {
-        username: username,
-        password: formData.confirmNewPassword,
-        adminUser: isAdminUser,
+        adminUser: adminUserData.adminUser,
         oldPassword: formData.password,
+        password: formData.confirmNewPassword,
+        username: userData.username,
       };
+
+      console.log('[Inbound] API payload:', { ...payload, oldPassword: '***', password: '***' });
 
       const result = await updatePassword(payload).unwrap();
       
-      // Show success message
-      const successMessage = result?.message || result?.data?.message || 'Password updated successfully!';
-      showToast(successMessage, 'success');
+      console.log('[Inbound] ✓ Password updated successfully');
       
-      // Reset form on success
+      showToast(result?.message || 'Password updated successfully!', 'success');
       setFormData(initialValues);
       setFormErrors({});
       
     } catch (error) {
-      // Show error message
-      const errMsg = error?.data?.message || error?.message || 'Password update failed. Please try again.';
-      showToast(errMsg, 'error');
+      console.error('[Inbound] ✗ Error:', error);
+      showToast(error?.data?.message || error?.message || 'Password update failed', 'error');
     }
   };
 
   return (
     <Box sx={{ p: 3, maxWidth: 600, mx: 'auto' }}>
       <Typography variant="h4" component="h1" gutterBottom>
-        {currentMenu?.caption || 'Change Password Fallback'}
+        Change Password
       </Typography>
       <Typography variant="body2" color="textSecondary" sx={{ mb: 2 }}>
         Update your account password for security
       </Typography>
+      
       <Card elevation={2}>
         <CardContent sx={{ p: 4 }}>
           <Grid container direction="column" spacing={3}>
@@ -126,7 +121,7 @@ const ChangePasswordForm = () => {
                 onChange={handleInputChange('password')}
                 required
                 fullWidth
-                disabled={submitting}
+                disabled={isLoading}
                 InputProps={{
                   startAdornment: (
                     <InputAdornment position="start">
@@ -138,7 +133,7 @@ const ChangePasswordForm = () => {
                       <IconButton
                         onClick={() => togglePasswordVisibility('password')}
                         edge="end"
-                        disabled={submitting}
+                        disabled={isLoading}
                       >
                         {showPasswords.password ? <VisibilityOff /> : <Visibility />}
                       </IconButton>
@@ -159,7 +154,7 @@ const ChangePasswordForm = () => {
                 error={!!formErrors.newPassword}
                 helperText={formErrors.newPassword}
                 fullWidth
-                disabled={submitting}
+                disabled={isLoading}
                 InputProps={{
                   startAdornment: (
                     <InputAdornment position="start">
@@ -171,7 +166,7 @@ const ChangePasswordForm = () => {
                       <IconButton
                         onClick={() => togglePasswordVisibility('newPassword')}
                         edge="end"
-                        disabled={submitting}
+                        disabled={isLoading}
                       >
                         {showPasswords.newPassword ? <VisibilityOff /> : <Visibility />}
                       </IconButton>
@@ -192,7 +187,7 @@ const ChangePasswordForm = () => {
                 error={!!formErrors.confirmNewPassword}
                 helperText={formErrors.confirmNewPassword}
                 fullWidth
-                disabled={submitting}
+                disabled={isLoading}
                 InputProps={{
                   startAdornment: (
                     <InputAdornment position="start">
@@ -204,7 +199,7 @@ const ChangePasswordForm = () => {
                       <IconButton
                         onClick={() => togglePasswordVisibility('confirmNewPassword')}
                         edge="end"
-                        disabled={submitting}
+                        disabled={isLoading}
                       >
                         {showPasswords.confirmNewPassword ? <VisibilityOff /> : <Visibility />}
                       </IconButton>
@@ -266,17 +261,17 @@ const ChangePasswordForm = () => {
                 <Button
                   variant="outlined"
                   onClick={handleReset}
-                  disabled={submitting}
+                  disabled={isLoading}
                 >
                   Reset
                 </Button>
                 <Button
                   variant="contained"
                   onClick={handleSavePassword}
-                  disabled={isConfirmDisabled || submitting}
+                  disabled={isConfirmDisabled || isLoading}
                   sx={{ minWidth: 120 }}
                 >
-                  {submitting ? <CircularProgress size={20} /> : 'Confirm'}
+                  {isLoading ? <CircularProgress size={20} /> : 'Confirm'}
                 </Button>
               </Box>
             </Grid>

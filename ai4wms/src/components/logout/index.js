@@ -25,7 +25,8 @@ const platformLogout = async (logoutUser, dispatch, showToast, navigate, authLog
     localStorage.removeItem('showAll');
     localStorage.removeItem('maskPath');
     
-    // No cookies used - localStorage cleared above
+    // Clear cookies
+    document.cookie = 'keep-me-signed-in=; path=/; expires=Thu, 01 Jan 1970 00:00:01 GMT; samesite=strict';
     
     // Clear Redux auth state - this will trigger the app to show LoginForm
     if (authLogout) {
@@ -35,16 +36,7 @@ const platformLogout = async (logoutUser, dispatch, showToast, navigate, authLog
     // Show success message
     showToast('Logged out successfully', 'success');
     
-    // Navigate to root/login after logout so URL and UI stay in sync
-    if (navigate) {
-      try {
-        navigate('/');
-      } catch (e) {
-        // fallback to full reload if navigate fails
-        window.location.href = '/';
-      }
-    }
-    // No need to navigate when caller handles it, but we attempt to keep URL in sync.
+    // No need to navigate - clearing auth state will automatically show LoginForm
     
   } catch (error) {
     // Show error message and don't clear data or redirect

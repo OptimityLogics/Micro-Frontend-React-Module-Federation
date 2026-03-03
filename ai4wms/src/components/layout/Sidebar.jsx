@@ -279,16 +279,19 @@ const Sidebar = ({ onMenuClick, selectedItem }) => {
     return false;
   };
 
-  const renderMenuItem = (item, level = 0) => {
+  const renderMenuItem = (item, level = 0, uniqueKey = null) => {
     const isSelected = isMenuItemSelected(item, selectedItem);
     const isDirectlySelected = selectedItem === item.path;
     const shouldAutoExpand = shouldExpandMenuItem(item, selectedItem);
     const isExpanded = expandedItems[item.id] || shouldAutoExpand;
     const hasChildren = item.children && item.children.length > 0;
     const iconComponent = getIconForMenuItem(item.icon);
+    
+    // Use uniqueKey if provided, otherwise fall back to item.id or item.path
+    const key = uniqueKey || item.id || item.path || `menu-item-${level}`;
 
     return (
-      <Box key={item.id}>
+      <Box key={key}>
         <ListItem disablePadding>
           <ListItemButton
             selected={isSelected}
@@ -385,7 +388,7 @@ const Sidebar = ({ onMenuClick, selectedItem }) => {
         {hasChildren && (
           <Collapse in={isExpanded} timeout="auto" unmountOnExit>
             <List component="div" disablePadding>
-              {item.children.map((child) => renderMenuItem(child, level + 1))}
+              {item.children.map((child, index) => renderMenuItem(child, level + 1, `${item.id}-${index}`))}
             </List>
           </Collapse>
         )}
@@ -415,7 +418,7 @@ const Sidebar = ({ onMenuClick, selectedItem }) => {
           </Box>
         ) : (
           <List>
-            {menuItems.map((item) => renderMenuItem(item))}
+            {menuItems.map((item, index) => renderMenuItem(item, 0, `root-${index}`))}
           </List>
         )}
       </Box>
