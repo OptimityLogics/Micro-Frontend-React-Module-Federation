@@ -1,0 +1,55 @@
+/* Notistack Toast Styles */
+.alert-snackbar {
+  position: relative !important;
+  border-radius: 8px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+  font-weight: 500 !important;
+  min-width: 300px !important;
+  z-index: 9999 !important;
+}
+
+/* Success variant */
+.SnackbarItem-variantSuccess {
+  background-color: #4caf50 !important;
+  color: white !important;
+}
+
+/* Error variant */
+.SnackbarItem-variantError {
+  background-color: #f44336 !important;
+  color: white !important;
+}
+
+/* Warning variant */
+.SnackbarItem-variantWarning {
+  background-color: #ff9800 !important;
+  color: white !important;
+}
+
+/* Info variant */
+.SnackbarItem-variantInfo {
+  background-color: #2196f3 !important;
+  color: white !important;
+}
+
+/* Progress bar container */
+.alert-snackbar .SnackbarContent-root {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Close button styling */
+.alert-snackbar .SnackbarContent-action {
+  padding-left: 8px;
+  margin-left: auto;
+}
+
+/* Ensure notistack container has proper z-index */
+.SnackbarProvider-root {
+  z-index: 9999 !important;
+}
+
+/* Ensure individual snackbar items are visible */
+.SnackbarItem-root {
+  z-index: 9999 !important;
+}

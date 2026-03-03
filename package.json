@@ -1,0 +1,16 @@
+{
+  "private": true,
+  "name": "ai4wms-codebase",
+  "workspaces": [
+    "ai4wms",
+    "ai4wms-inbound",
+    "ai4wms-outbound",
+    "ai4wms-shared"
+  ],
+  "scripts": {
+    "dev": "npm --prefix ai4wms-inbound run dev:remote & npm --prefix ai4wms-outbound run dev:remote & sleep 3 && npm --prefix ai4wms run dev",
+    "build": "npm --prefix ai4wms-shared run build && npm --prefix ai4wms-inbound run build && npm --prefix ai4wms-outbound run build && npm --prefix ai4wms run build",
+    "preview": "npm --prefix ai4wms-inbound run preview & npm --prefix ai4wms-outbound run preview & npm --prefix ai4wms run preview",
+    "clean": "rm -rf ai4wms/dist ai4wms-inbound/dist ai4wms-outbound/dist ai4wms-shared/dist"
+  }
+}

@@ -1,0 +1,1 @@
+export { default as outboundApi } from './base.config';
